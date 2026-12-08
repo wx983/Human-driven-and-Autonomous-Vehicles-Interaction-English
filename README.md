@@ -98,10 +98,6 @@ python distribution_density_TTC.py
 python overall_curve_egoSpeed.py
 ```
 
-## Reference
-
-- The causal inference modeling process references: <https://blog.csdn.net/weixin_38008864/article/details/104191299>
-
 ## License
 
 The code in this project is for research use only.
