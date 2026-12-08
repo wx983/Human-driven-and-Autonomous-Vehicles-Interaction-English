@@ -1,0 +1,153 @@
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+import os
+import numpy as np
+from matplotlib.ticker import MultipleLocator
+
+# treatment start index
+treatment_indexes = [213,211,209,210,213,212,\
+                     207,217,216,180,202,191,\
+                    212,202,186,176,192,204,\
+                    222,209,195,189,251,\
+                    215,198,206,218,215,190,\
+                    196,201,210,186,210,202,\
+                    182,211,192,192,202,200,\
+                    369,398,\
+                    213,207,194,209,200,197,\
+                    210,214,216,202,224,193,\
+                    215,230,\
+                    191,209,212,207,216,189,\
+                    200,193,\
+                    195,215,215,154,202,212,\
+                    199,217,208,202,222,206,\
+                    210,209,213,214,206,207,\
+                    197,213,227,195,208,180,\
+                    190,207,206,219,208,212,\
+                    190,197,194,205,207,199,\
+                    224,223,180,221,\
+                    199,203,199,222,189,203]
+
+
+# Excel data, 20 frames/second
+
+directory = 'C:/Users/11/AppData/Local/CarlaUE4/Saved'
+
+# Code reuse
+file_path_AV1 = 'C:/Users/11/AppData/Local/CarlaUE4/Saved/cmy_20240104_AV_1_cut.csv'
+
+dataframe_pre_AV1 = pd.read_csv(file_path_AV1, encoding='gbk') 
+dataframe_pre_AV1['IntersectionVehicleDistance(单位:cm)'] = dataframe_pre_AV1['IntersectionVehicleDistance(单位:cm)'] / 100
+
+all_data_AV1 = np.array(dataframe_pre_AV1['IntersectionVehicleDistance(单位:cm)'][100:300])  # Initialize the list with the first data to avoid a later error (array size mismatch)
+
+for filename in os.listdir(directory):
+    if filename.endswith('.csv') and '1_cut' in filename and 'AV' in filename and filename != 'cmy_20240104_AV_1_cut.csv' and filename != 'lpr_20231117_AV_1_cut.csv':
+
+        dataframe_AV1 = pd.read_csv(os.path.join(directory, filename), encoding='gbk') 
+
+        dataframe_AV1['IntersectionVehicleDistance(单位:cm)'] = dataframe_AV1['IntersectionVehicleDistance(单位:cm)'] / 100
+
+        all_data_AV1 = np.vstack((all_data_AV1, np.array(dataframe_AV1['IntersectionVehicleDistance(单位:cm)'][100:300])))
+# Code reuse
+
+
+# Code reuse
+file_path_AV2 = 'C:/Users/11/AppData/Local/CarlaUE4/Saved/cmy_20240104_AV_2_cut.csv'
+
+dataframe_pre_AV2 = pd.read_csv(file_path_AV2, encoding='gbk') 
+dataframe_pre_AV2['IntersectionVehicleDistance(单位:cm)'] = dataframe_pre_AV2['IntersectionVehicleDistance(单位:cm)'] / 100
+
+all_data_AV2 = np.array(dataframe_pre_AV2['IntersectionVehicleDistance(单位:cm)'][100:300])  # Initialize the list with the first data to avoid a later error (array size mismatch)
+
+for filename in os.listdir(directory):
+    if filename.endswith('.csv') and '2_cut' in filename and 'AV' in filename and filename != 'cmy_20240104_AV_2_cut.csv':
+
+        dataframe_AV2 = pd.read_csv(os.path.join(directory, filename), encoding='gbk') 
+
+        dataframe_AV2['IntersectionVehicleDistance(单位:cm)'] = dataframe_AV2['IntersectionVehicleDistance(单位:cm)'] / 100
+
+        all_data_AV2 = np.vstack((all_data_AV1, np.array(dataframe_AV2['IntersectionVehicleDistance(单位:cm)'][100:300])))
+# Code reuse
+
+
+
+print(all_data_AV1.shape[0])
+print(all_data_AV1.shape[1])
+
+# Compute the mean of each column
+y_means_AV1 = np.mean(all_data_AV1, axis=0)
+x_time_AV1 = np.linspace(0, 10, 200)
+y_means_AV1_min = np.min(y_means_AV1) # Find the coordinates of the minimum point
+x_at_min = x_time_AV1[np.argmin(y_means_AV1)]
+
+y_treatment_time_AV1 = y_means_AV1[100]
+
+y_q1_AV1 = np.percentile(all_data_AV1, 25, axis=0)
+y_q3_AV1 = np.percentile(all_data_AV1, 75, axis=0)
+
+
+y_means_AV1 = np.mean(all_data_AV1, axis=0)
+x_time_AV1 = np.linspace(0, 10, 200)
+y_means_AV1_min = np.min(y_means_AV1) # Find the coordinates of the minimum point
+x_at_min = x_time_AV1[np.argmin(y_means_AV1)]
+
+y_treatment_time_AV1 = y_means_AV1[100]
+
+y_q1_AV1 = np.percentile(all_data_AV1, 25, axis=0)
+y_q3_AV1 = np.percentile(all_data_AV1, 75, axis=0)
+
+
+# ---------------------------------------Start plotting------------------------------------------
+fig = plt.figure(figsize=(22,10))
+
+plt.subplot(2,3,1)
+# Draw the Treatment time line
+plt.axvline(x=5, color='g', label='Treatment time', linestyle = '--') 
+plt.text(5.3, 120,r'$Treatment\ time$',fontdict={'size':'24','color':'g'}) # The text position is the absolute position in the generated plot
+
+# Mark the two data points
+plt.plot(5, y_treatment_time_AV1, marker='o', color='red', markersize=10)  # The marker parameter ensures each point is marked
+plt.text(5, y_treatment_time_AV1, f'({5}, {y_treatment_time_AV1:.2f})', ha='right', va='bottom', fontdict={'size':'20','color':'r'}) # ha is the horizontal alignment parameter and va is the vertical alignment parameter. Adjusting them changes the text position to avoid covering the actual data points
+plt.plot(x_at_min, y_means_AV1_min, marker='o', color='red', markersize=10)  # The marker parameter ensures each point is marked
+plt.text(x_at_min, y_means_AV1_min, f'({x_at_min:.2f}, {y_means_AV1_min:.2f})', ha='right', va='bottom', fontdict={'size':'20','color':'r'}) # ha is the horizontal alignment parameter and va is the vertical alignment parameter. Adjusting them changes the text position to avoid covering the actual data points
+
+# Plot the mean and the 25th/75th percentile curves
+plt.plot(x_time_AV1, y_means_AV1, color='blue')
+plt.fill_between(x_time_AV1, y_q1_AV1, y_q3_AV1, color='lightgrey', alpha=0.5, label="25% - 75% Percentile Range")
+
+# Configure the plot itself
+plt.xlabel('Time(s)', fontdict={'family' : 'Times New Roman', 'size'   : 24})
+plt.ylabel('Distance between Ego-vehicle and AV/HV(m)', fontdict={'family' : 'Times New Roman', 'size'   : 24})
+plt.title('The First Experiment of AV', fontdict={'family' : 'Times New Roman', 'size'   : 24})
+plt.gca().xaxis.set_major_locator(MultipleLocator(1)) # Control the x-axis tick interval to 1
+plt.tick_params(axis='both', labelsize=18) # Control the axis font size
+plt.show()
+# plt.savefig("overall_curve_AV1.png", dpi=300, format="png", bbox_inches='tight')
+
+
+
+# Compute the mean of each column
+plt.subplot(2,3,2)
+# Draw the Treatment time line
+plt.axvline(x=5, color='g', label='Treatment time', linestyle = '--') 
+plt.text(5.3, 120,r'$Treatment\ time$',fontdict={'size':'24','color':'g'}) # The text position is the absolute position in the generated plot
+
+# Mark the two data points
+plt.plot(5, y_treatment_time, marker='o', color='red', markersize=10)  # The marker parameter ensures each point is marked
+plt.text(5, y_treatment_time, f'({5}, {y_treatment_time:.2f})', ha='right', va='bottom', fontdict={'size':'20','color':'r'}) # ha is the horizontal alignment parameter and va is the vertical alignment parameter. Adjusting them changes the text position to avoid covering the actual data points
+plt.plot(x_at_min, y_means_AV1_min, marker='o', color='red', markersize=10)  # The marker parameter ensures each point is marked
+plt.text(x_at_min, y_means_AV1_min, f'({x_at_min:.2f}, {y_means_AV1_min:.2f})', ha='right', va='bottom', fontdict={'size':'20','color':'r'}) # ha is the horizontal alignment parameter and va is the vertical alignment parameter. Adjusting them changes the text position to avoid covering the actual data points
+
+# Plot the mean and the 25th/75th percentile curves
+plt.plot(x_time_AV1, y_means_AV1, color='blue')
+plt.fill_between(x_time_AV1, y_q1_AV1, y_q3_AV1, color='lightgrey', alpha=0.5, label="25% - 75% Percentile Range")
+
+# Configure the plot itself
+plt.xlabel('Time(s)', fontdict={'family' : 'Times New Roman', 'size'   : 24})
+plt.ylabel('Distance between Ego-vehicle and AV/HV(m)', fontdict={'family' : 'Times New Roman', 'size'   : 24})
+plt.title('The First Experiment of AV', fontdict={'family' : 'Times New Roman', 'size'   : 24})
+plt.gca().xaxis.set_major_locator(MultipleLocator(1)) # Control the x-axis tick interval to 1
+plt.tick_params(axis='both', labelsize=18) # Control the axis font size
+plt.show()
+# plt.savefig("overall_curve_AV1.png", dpi=300, format="png", bbox_inches='tight')

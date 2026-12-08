@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+
+# IDE
+.vscode/
+.idea/
+
+# System files
+.DS_Store
+Thumbs.db
+
+# Experimental data (large volume and raw material, not committed)
+*.xlsx
+*.xls
+*.csv
+*.zip
+*.mp4
+*.avi
+*.png
+*.jpg
+*.jpeg
+
+# Temporary files
+tmp/
+temp/
